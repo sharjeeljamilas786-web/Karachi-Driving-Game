@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muhammad Store & Rooms</title>
+<style>
+body{font-family:sans-serif;background:#87ceeb;text-align:center;margin:0;padding:10px}
+h1{background:#d32f2f;color:#fff;padding:15px;border:5px solid #ffd700;border-radius:15px;font-size:26px}
+.money{background:#fff;font-size:26px;font-weight:bold;padding:12px;border-radius:12px;margin:10px 0}
+.box{background:#fff;border-radius:15px;padding:15px;margin:12px 0}
+button{font-size:20px;padding:14px 18px;margin:6px;border:0;border-radius:12px;background:#2e7d32;color:#fff;font-weight:bold}
+button:active{transform:scale(.95)}
+.orange{background:#ef6c00}.blue{background:#1565c0}.purple{background:#6a1b9a}
+#msg{font-size:20px;font-weight:bold;min-height:30px}
+.room{font-size:40px}
+</style>
+</head>
+<body>
+<h1>🏪 MUHAMMAD STORE<br>& ROOMS 🏠</h1>
+<div class="money">💵 پیسے: Rs <span id="money">500</span></div>
+<div id="msg">دکان کھل گئی! گاہک آ رہے ہیں 😍</div>
+
+<div class="box">
+<h2>🛒 کریانہ اسٹور</h2>
+<p>سامان: <b id="stock">20</b> چیزیں</p>
+<button onclick="sell('چینی',100)">🍚 چینی بیچو<br>Rs 100</button>
+<button onclick="sell('چائے',150)">🍵 چائے بیچو<br>Rs 150</button>
+<button onclick="sell('بسکٹ',80)">🍪 بسکٹ بیچو<br>Rs 80</button>
+<button onclick="sell('دودھ',200)">🥛 دودھ بیچو<br>Rs 200</button>
+<br>
+<button class="orange" onclick="buyStock()">📦 سامان خریدو<br>Rs 500</button>
+</div>
+
+<div class="box">
+<h2>🏠 کرائے کے کمرے</h2>
+<div class="room" id="rooms">🚪🚪</div>
+<p>کمرے: <b id="roomCount">2</b> | کرایہ تیار: <b>Rs <span id="rent">0</span></b></p>
+<button class="blue" onclick="collectRent()">💰 کرایہ وصول کرو</button>
+<button class="purple" onclick="buyRoom()">🏗️ نیا کمرہ بناؤ<br>Rs 2,000</button>
+</div>
+
+<div class="box">
+<h2>⭐ تمہاری ترقی</h2>
+<p id="level">چھوٹی دکان 🏪</p>
+</div>
+
+<script>
+let money=500, stock=20, rooms=2, rent=0;
+function show(){
+document.getElementById('money').innerText=money;
+document.getElementById('stock').innerText=stock;
+document.getElementById('roomCount').innerText=rooms;
+document.getElementById('rent').innerText=rent;
+document.getElementById('rooms').innerText='🚪'.repeat(rooms);
+let l='چھوٹی دکان 🏪';
+if(money>=2000)l='مشہور اسٹور ⭐';
+if(money>=5000)l='محمد پلازہ 👑';
+if(money>=10000)l='کراچی کا بادشاہ 🏆👑';
+document.getElementById('level').innerText=l;
+}
+function msg(t){document.getElementById('msg').innerText=t;}
+function sell(name,price){
+if(stock<=0){msg('سامان ختم! پہلے سامان خریدو 📦');return;}
+stock--; money+=price;
+msg('گاہک نے '+name+' خریدی! +Rs '+price+' 😍');
+show();
+}
+function buyStock(){
+if(money<500){msg('پیسے کم ہیں! پہلے چیزیں بیچو 💵');return;}
+money-=500; stock+=20;
+msg('نیا سامان آ گیا! 📦📦');
+show();
+}
+function collectRent(){
+if(rent<=0){msg('ابھی کرایہ تیار نہیں، تھوڑا رکو ⏰');return;}
+money+=rent; msg('کرایہ مل گیا! +Rs '+rent+' 💰');
+rent=0; show();
+}
+function buyRoom(){
+if(money<2000){msg('نیا کمرہ بنانے کے لیے Rs 2,000 چاہئیں 🏗️');return;}
+money-=2000; rooms++;
+msg('نیا کمرہ بن گیا! اب '+rooms+' کمرے ہیں 🏠');
+show();
+}
+setInterval(function(){rent+=rooms*50;show();},5000);
+show();
+</script>
+</body>
+</html>
