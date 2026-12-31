@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Ali Kirana Store & Hotel</title>
+<style>
+body{margin:0;overflow:hidden;font-family:sans-serif;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;text-align:center;z-index:5;pointer-events:none}
+#title{background:#2e7d32;color:#fff;font-weight:bold;font-size:22px;padding:10px;border-bottom:4px solid gold}
+#money{background:#fff;display:inline-block;font-size:22px;font-weight:bold;padding:8px 16px;border-radius:0 0 14px 14px}
+#msg{color:#fff;font-weight:bold;font-size:19px;text-shadow:2px 2px 3px #000;margin-top:6px}
+.btns{position:fixed;bottom:12px;left:0;right:0;text-align:center;z-index:5}
+button{font-size:17px;font-weight:bold;padding:12px 13px;margin:3px;border:0;border-radius:12px;background:#2e7d32;color:#fff}
+.blue{background:#1565c0}.purple{background:#6a1b9a}.red{background:#d32f2f}
+#pad{position:fixed;bottom:100px;left:12px;z-index:6;text-align:center}
+#pad button{background:rgba(0,0,0,.6);padding:18px 22px;font-size:24px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+</head>
+<body>
+<div id="hud">
+<div id="title">🏪 ALI KIRANA STORE & HOTEL 🏨</div>
+<div id="money">💵 Rs <span id="cash">500</span> | 🚪 کمرے: <span id="rc">4</span></div>
+<div id="msg">تیر والے بٹن دبا کر چلو!</div>
+</div>
+<div id="pad">
+<button data-x="0" data-z="-1">⬆️</button><br>
+<button data-x="-1" data-z="0">⬅️</button>
+<button data-x="0" data-z="1">⬇️</button>
+<button data-x="1" data-z="0">➡️</button>
+</div>
+<div class="btns">
+<button onclick="sell()">🛒 چیز بیچو +Rs150</button>
+<button class="blue" onclick="rent()">💰 کرایہ لو</button>
+<button class="purple" onclick="build()">🏗️ کمرہ بناؤ Rs2000</button>
+<button class="red" onclick="full()">📺 بڑی اسکرین</button>
+</div>
+<script>
+let cash=500,rooms=4,rentDue=0,mv={x:0,z:0};
+document.querySelectorAll('#pad button').forEach(b=>{
+const on=e=>{e.preventDefault();mv.x=+b.dataset.x;mv.z=+b.dataset.z;};
+const off=e=>{e.preventDefault();mv.x=0;mv.z=0;};
+b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
+b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+b.addEventListener('touchstart',on,{passive:false});b.addEventListener('touchend',off);
+});
+function full(){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+scene.add(new THREE.AmbientLight(0xffffff,1));
+const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(10,20,10);scene.add(sun);
+function box(w,h,d,c,x,y,z){
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));
+m.position.set(x,y,z);scene.add(m);return m;
+}
+function label(text,x,y,z,w,bg){
+const cv=document.createElement('canvas');cv.width=512;cv.height=96;
+const g=cv.getContext('2d');g.fillStyle=bg||'#2e7d32';g.fillRect(0,0,512,96);
+g.fillStyle='#fff';g.font='bold 42px sans-serif';g.textAlign='center';g.fillText(text,256,62);
+const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.19),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));
+m.position.set(x,y,z);scene.add(m);
+}
+// زمین سڑک
+box(70,.2,60,0x66bb6a,0,-.1,0);
+box(70,.25,7,0x333333,0,0,10);
+for(let i=-28;i<29;i+=4)box(2,.3,.4,0xffffff,i,0,10);
+
+// ===== اسٹور (سامنے سے کھلا) =====
+box(13,7,.4,0xfff3e0,-9,3.5,-7);          // پچھلی دیوار
+box(.4,7,8,0xffe0b2,-15.5,3.5,-3);        // بائیں دیوار
+box(.4,7,8,0xffe0b2,-2.5,3.5,-3);         // دائیں دیوار
+box(14,.5,9,0x2e7d32,-9,7.2,-3);          // چھت
+label('ALI KIRANA STORE',-9,6.2,.6,11);
+// شیلف اور سامان
+const items=[['CHINI',0xffffff],['CHAI',0x8d6e63],['BISCUIT',0xff9800],['DOODH',0x90caf9],['ATTA',0xd7ccc8],['TAIL',0xffeb3b]];
+for(let s=0;s<3;s++){
+box(11,.18,1,0x795548,-9,1.2+s*1.7,-6.2);
+for(let i=0;i<6;i++){
+const it=items[(i+s)%6];
+box(1.3,1.2,.8,it[1],-13.5+i*1.8,1.9+s*1.7,-6.2);
+if(s==2)label(it[0],-13.5+i*1.8,5.3,-5.7,1.7,'#d32f2f');
+}
+}
+// کاؤنٹر اور ترازو
+box(6,1.2,1.4,0x5d4037,-9,.6,-1);
+box(1,.7,1,0xc0c0c0,-11,1.6,-1);
+label('COUNTER',-9,1.5,-.25,3,'#1565c0');
+// بوریاں
+box(1.4,1.6,1.4,0xd7ccc8,-14,.8,-1);box(1.4,1.6,1.4,0xffe082,-4,.8,-1);
+
+// ===== ہوٹل (سامنے سے کھلا، کمرے نظر آئیں) =====
+box(14,10,.4,0xfff8e1,9,5,-7);
+box(.4,10,8,0xffe0b2,2,5,-3);
+box(.4,10,8,0xffe0b2,16,5,-3);
+box(15,.5,9,0x6a1b9a,9,10.2,-3);
+box(14,.3,8,0xbcaaa4,9,5,-3); // درمیانی منزل
+label('ALI HOTEL',9,9.2,.6,9,'#6a1b9a');
+function room(x,y,num,color){
+box(.25,4.6,7,0xefebe9,x+3.2,y+2.3,-3.5); // کمرے کی دیوار
+// بستر
+box(2.6,.5,4.2,0x8d6e63,x+.4,y+.45,-4.5);
+box(2.4,.35,4,color,x+.4,y+.85,-4.5);
+box(1.6,.3,1,0xffffff,x+.4,y+1,-6.1); // تکیہ
+// میز کرسی
+box(1.4,.15,1.4,0x5d4037,x+2.2,y+1,-1.5);
+box(.15,1,.15,0x5d4037,x+2.2,y+.5,-1.5);
+box(.9,.9,.9,0xff9800,x+2.2,y+.45,-.2);
+// الماری
+box(1.2,3,.7,0x6d4c41,x-2.4,y+1.5,-6.4);
+label('ROOM '+num,x+.4,y+4.1,.4,2.6,'#6a1b9a');
+}
+room(5.5,0,1,0xe91e63);room(12,0,2,0x2196f3);
+room(5.5,5.2,3,0x4caf50);room(12,5.2,4,0xff9800);
+
+// درخت گاڑی
+[[-18,4],[19,4]].forEach(p=>{box(.5,2,.5,0x795548,p[0],1,p[1]);const s=new THREE.Mesh(new THREE.SphereGeometry(1.7,12,12),new THREE.MeshLambertMaterial({color:0x2e7d32}));s.position.set(p[0],3.2,p[1]);scene.add(s);});
+box(3.6,1,1.8,0xffc107,-4,.8,10);box(1.9,.9,1.7,0x333333,-4,1.7,10);
+
+// کھلاڑی
+const player=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.45,.55,1.4,12),new THREE.MeshLambertMaterial({color:0x2e7d32}));
+body.position.y=.9;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.42,16,16),new THREE.MeshLambertMaterial({color:0xffcc99}));
+head.position.y=2;player.add(head);
+const cap=new THREE.Mesh(new THREE.CylinderGeometry(.45,.48,.25,12),new THREE.MeshLambertMaterial({color:0xd32f2f}));
+cap.position.y=2.35;player.add(cap);
+player.position.set(0,0,5);scene.add(player);
+
+function show(){document.getElementById('cash').innerText=cash;document.getElementById('rc').innerText=rooms;}
+function msg(t){document.getElementById('msg').innerText=t;}
+function near(x,z){return Math.hypot(player.position.x-x,player.position.z-z)<7;}
+function sell(){if(!near(-9,0)){msg('پہلے اسٹور کے پاس جاؤ 🏪');return;}cash+=150;msg('گاہک نے سامان خریدا! +Rs 150 😍');show();}
+function rent(){if(!near(9,0)){msg('پہلے ہوٹل کے پاس جاؤ 🏨');return;}if(rentDue<=0){msg('کرایہ ابھی تیار نہیں ⏰');return;}cash+=rentDue;msg('کرایہ مل گیا! +Rs '+rentDue+' 💰');rentDue=0;show();}
+function build(){if(cash<2000){msg('نیا کمرہ بنانے کے لیے Rs 2,000 چاہئیں');return;}cash-=2000;rooms++;msg('نیا کمرہ بن گیا! اب '+rooms+' کمرے 🏠');show();}
+setInterval(()=>{rentDue+=rooms*100;msg('ہوٹل کا کرایہ تیار ہے: Rs '+rentDue+' 💰');},8000);
+function animate(){
+requestAnimationFrame(animate);
+player.position.x+=mv.x*.15;player.position.z+=mv.z*.15;
+player.position.x=Math.max(-22,Math.min(22,player.position.x));
+player.position.z=Math.max(-6,Math.min(17,player.position.z));
+if(mv.x||mv.z)player.rotation.y=Math.atan2(mv.x,mv.z);
+camera.position.set(player.position.x*.7,11,player.position.z+17);
+camera.lookAt(player.position.x*.7,2,-3);
+renderer.render(scene,camera);
+}
+animate();show();
+</script>
+</body>
+</html>
