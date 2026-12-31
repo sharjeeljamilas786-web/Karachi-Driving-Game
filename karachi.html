@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muhammad Karachi Driving</title>
+<style>
+body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:12px;z-index:3;font-size:16px;text-align:center;white-space:nowrap}
+#map{position:fixed;top:8px;left:8px;width:92px;height:92px;background:#dff3d8;border:3px solid #fff;border-radius:12px;z-index:3;font-size:11px;padding:4px;box-sizing:border-box}
+#dot{position:absolute;left:42px;top:55px;font-size:18px}
+#start{position:fixed;inset:0;background:#000a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;text-align:center}
+#start button{background:#00c853;color:#fff;font-size:25px;padding:16px 30px;border:0;border-radius:14px}
+#wheel{position:fixed;left:18px;bottom:28px;width:112px;height:112px;border:13px solid #222;border-radius:50%;z-index:3;background:#ffffff22;transition:transform .15s}
+#wheel:before{content:"";position:absolute;left:8px;right:8px;top:48px;height:12px;background:#222;border-radius:8px}
+#wheel:after{content:"🚗";position:absolute;left:34px;top:34px;font-size:34
