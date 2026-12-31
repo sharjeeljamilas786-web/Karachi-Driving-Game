@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muhammad Karachi Driving Simulator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb}
+#hud{position:fixed;top:10px;left:10px;background:#000a;color:#fff;padding:10px;border-radius:10px;z-index:2}
+#start{position:fixed;inset:0;background:#0008;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;text-align:center}
+#start button{background:#00c853;color:#fff;font-size:24px;padding:15px 30px;border:0;border-radius:12px}
+.btn{position:fixed;bottom:20px;width:65px;height:65px;border-radius:50%;border:0;font-size:28px;background:#fffc;z-index:2}
+#l{left:15px}#r{left:95px}#up{right:15px;bottom:100px;background:#0f08}#down{right:15px;background:#f008}
+</style></head><body>
+<div id="hud">Speed: <span id="sp">0</span> km/h<br>Cash: Rs <span id="cash">5000</span><br>Mission: Explore the city</div>
+<div id="start"><h1>🚗 Muhammad<br>Karachi Driving Simulator</h1><button onclick="document.getElementById('start').style.display='none';go=true">START DRIVING</button></div>
+<button class="btn" id="l">◀</button><button class="btn" id="r">▶</button>
+<button class="btn" id="up">▲</button><button class="btn" id="down">▼</button>
+<script>
+let go=false,speed=0,cash=5000,keys={};
+let scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
+let camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,1000);
+let renderer=new THREE.WebGLRenderer();renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,1));
+let sun=new THREE.DirectionalLight(0xffffff,1);sun.position.set(10,20,10);scene.add(sun);
+let road=new THREE.Mesh(new THREE.PlaneGeometry(14,1000),new THREE.MeshBasicMaterial({color:0x333333}));
+road.rotation.x=-Math.PI/2;road.position.z=-400;scene.add(road);
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(300,1000),new THREE.MeshBasicMaterial({color:0x4caf50}));
+ground.rotation.x=-Math.PI/2;ground.position.set(0,-.02,-400);scene.add(ground);
+for(let i=0;i<120;i++){
+ let side=i%2?1:-1,h=5+Math.random()*18;
+ let b=new THREE.Mesh(new THREE.BoxGeometry(6,h,6),new THREE.MeshLambertMaterial({color:[0xffcc80,0x90caf9,0xf48fb1,0xfff59d][i%4]}));
+ b.position.set(side*(13+Math.random()*8),h/2,-i*8);scene.add(b);
+ let t=new THREE.Mesh(new THREE.ConeGeometry(1.2,3,8),new THREE.MeshLambertMaterial({color:0x2e7d32}));
+ t.position.set(side*8.5,1.5,-i*8-4);scene.add(t);
+}
+let car=new THREE.Group();
+let body=new THREE.Mesh(new THREE.BoxGeometry(2,.6,4),new THREE.MeshLambertMaterial({color:0xff0000}));body.position.y=.6;car.add(body);
+let top=new THREE.Mesh(new THREE.BoxGeometry(1.7,.6,2),new THREE.MeshLambertMaterial({color:0x222222}));top.position.y=1.15;car.add(top);
+[[-.9,1.3],[.9,1.3],[-.9,-1.3],[.9,-1.3]].forEach(p=>{
+ let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.3,16),new THREE.MeshBasicMaterial({color:0x000000}));
+ w.rotation.z=Math.PI/2;w.position.set(p[0],.38,p[1]);car.add(w);
+});
+scene.add(car);
+let traffic=[];
+for(let i=0;i<15;i++){
+ let c=new THREE.Mesh(new THREE.BoxGeometry(2,.8,4),new THREE.MeshLambertMaterial({color:[0x2196f3,0xffeb3b,0xffffff][i%3]}));
+ c.position.set([-4,0,4][i%3],.6,-40-i*35);scene.add(c);
