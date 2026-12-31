@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muhammad Bus</title>
+<style>
+body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 15px;border-radius:12px;z-index:3;font-size:17px;text-align:center;white-space:nowrap}
+#msg{position:fixed;top:102px;left:50%;transform:translateX(-50%);background:#ffca28;color:#000;padding:11px 18px;border-radius:12px;z-index:4;font-size:20px;font-weight:bold;text-align:center}
+.big{position:fixed;bottom:24px;width:82px;height:82px;border-radius:50%;border:0;font-size:38px;z-index:4;color:#fff}
+#l{left:14px;background:#222d}
+#r{left:110px;background:#222d}
+#door{right:14px;width:96px;height:96px;background:#2196f3;font-size:17px;font-weight:bold}
+#horn{right:122px;width:66px;height:66px;background:#ffca28;font-size:28px}
+</style></head><body>
+<div id="hud">💵 کرایہ: Rs <span id="cash">0</span> &nbsp; 🧑 <span id="pass">0</span><br>🚏 <span id="stop">بلدیہ ٹاؤن</span> &nbsp; <span id="dist">500</span>m</div>
+<div id="msg">🚌 بس چل پڑی ہے!<br>◀ ▶ سے موڑو</div>
+<button class="big" id="l">◀</button>
+<button class="big" id="r">▶</button>
+<button class="big" id="horn">📯</button>
+<button class="big" id="door">🚪<br>دروازہ</button>
+<canvas id="c"></canvas>
+<script>
+let cv=document.getElementById('c'),x=cv.getContext('2d');
+cv.width=innerWidth;cv.height=innerHeight;
+let W=cv.width,H=cv.height,speed=5,lane=0,carX=W/2,t=0,cash=0,pass=0,cars=[];
+let stops=['بلدیہ ٹاؤن','لیاری','کھارادر','صدر','ایمپریس مارکیٹ','کریم آباد'];
+let si=0,dist=500,waiting=5,busy=false;
+let places=[['🕌','مسجد'],['🍽️','ہوٹل'],['✨','دربار'],['🏪','بازار'],['🏥','ہسپتال'],['⛽','پیٹرول']];
+function showMsg(s,long){let m=document.getElementById('msg');m.innerHTML=s;m.style.display='block';
+ clearTimeout(m._t);if(!long)m._t=setTimeout(()=>m.style.display='none',2800);}
+setTimeout(()=>document.getElementById('msg').style.display='none',3000);
+document.getElementById('l').onclick=()=>{if(lane>-1)lane--;};
+document.getElementById('r').onclick=()=>{if(lane<1)lane++;};
+document.getElementById('horn').onclick=()=>{
+ let a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
+ o.frequency.value=330;o.connect(g);g.connect(a.destination);o.start();
+ g.gain.setValueAtTime(.28,a.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.stop(a.currentTime+.5);
+};
+document.getElementById('door').onclick=()=>{
+ if(busy)return;
+ if(dist<90){
+  busy=true;speed=0;
+  let fare=waiting*50;
+  showMsg('🚪 دروازہ کھل گیا!<br>'+waiting+' سواریاں چڑھ رہی ہیں 🧑🧕👳',true);
+  setTimeout(()=>{
+   pass+=waiting;cash+=fare;busy=false;speed=5;
+   si=(si+1)%stops.length;dist=500;waiting=3+Math.floor(Math.random()*6);
+   showMsg('🎉 کرایہ ملا Rs '+fare+'<br>اگلا اسٹاپ: '+stops[si]);
+  },2400);
+ }else{
+  showMsg('🚏 اسٹاپ ابھی دور ہے<br>'+Math.round(dist)+' میٹر رہ گئے');
+ }
+};
+setInterval(()=>{if(!busy)cars.push({lane:[-1,0,1][Math.floor(Math.random()*3)],y:H*0.32,e:['🛺','🏍️','🚕','🚙'][Math.floor(Math.random()*4)]});},2000);
+function draw(){
+ t+=speed;
+ let targetX=W/2+lane*W*0.22;
+ carX+=(targetX-carX)*0.12;
+ if(!busy)dist-=speed*0.25;
+ if(dist<90&&dist>0&&Math.floor(t)%70==0)showMsg('🚏 اسٹاپ آ گیا!<br>نیلا 🚪 دروازہ دباؤ');
+ if(dist<=-40&&!busy){
+  si=(si+1)%stops.length;dist=500;waiting=3+Math.floor(Math.random()*6);
+  showMsg('😢 اسٹاپ نکل گیا<br>اگلا اسٹاپ: '+stops[si]);
+ }
+ document.getElementById('cash').innerText=cash;
+ document.getElementById('pass').innerText=pass;
+ document.getElementById('stop').innerText=stops[si];
+ document.getElementById('dist').innerText=Math.max(0,Math.round(dist));
+ let sky=x.createLinearGradient(0,0,0,H*0.35);
+ sky.addColorStop(0,'#4fc3f7');sky.addColorStop(1,'#e1f5fe');
+ x.fillStyle=sky;x.fillRect(0,0,W,H);
+ x.font='40px serif';x.fillText('☀️',W-60,54);
+ x.font='54px serif';x.fillText('🏢',W*0.74,H*0.32);x.fillText('🌴',W*0.87,H*0.33);x.fillText('🏢',W*0.06,H*0.32);
+ x.fillStyle='#66bb6a';x.fillRect(0,H*0.33,W,H*0.67);
+ x.fillStyle='#333';x.beginPath();
+ x.moveTo(W*0.42,H*0.33);x.lineTo(W*0.58,H*0.33);x.lineTo(W*0.94,H);x.lineTo(W*0.06,H);x.closePath();x.fill();
+ x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();
+ x.moveTo(W*0.42,H*0.33);x.lineTo(W*0.06,H);x.moveTo(W*0.58,H*0.33);x.lineTo(W*0.94,H);x.stroke();
+ x.fillStyle='#fff';
+ for(let i=0;i<8;i++){
+  let p=((i*90+t*4)%720)/720,y=H*0.33+p*H*0.67,s=3+p*22;
+  x.fillRect(W/2-s/2,y,s,s*1.8);
+  x.fillRect(W/2-W*0.11*p-s/2,y,s,s*1.8);
+  x.fillRect(W/2+W*0.11*p-s/2,y,s,s*1.8);
+ }
+ if(dist<240){
+  let p=1-Math.max(0,dist)/240,zy=H*0.4+p*H*0.4,zw=60+p*160;
+  x.fillStyle='#2196f388';x.fillRect(W*0.7,zy,zw,34+p*66);
+  x.strokeStyle='#1565c0';x.lineWidth=4;x.strokeRect(W*0.7,zy,zw,34+p*66);
+  x.font=(30+p*42)+'px serif';x.fillText('🚏',W*0.7+zw,zy);
+  let people=['🧑','🧕','👳','👴','👩','🧒'];
+  for(let i=0;i<waiting;i++)x.fillText(people[i%6],W*0.71+i*(23+p*26),zy-8);
+  x.fillStyle='#000';x.font='bold '+(13+p*15)+'px sans-serif';
+  x.fillText(stops[si],W*0.7,zy-56-p*28);
+ }
+ for(let i=0;i<6;i++){
+  let p=((i*160+t*3)%960)/960,y=H*0.34+p*H*0.58,s=24+p*64;
+  let leftX=W*0.38-p*W*0.34;
+  x.font=s+'px serif';x.fillText('🏢',leftX-s,y);
+  let pl=places[i];x.font=(s*0.8)+'px serif';x.fillText(pl[0],leftX-s,y-s*0.9);
+  x.fillStyle='#000';x.font='bold '+(12+p*17)+'px sans-serif';
+  x.fillText(pl[1],leftX-s,y-s*1.72);
+ }
+ cars=cars.filter(c=>c.y<H+90);
+ cars.forEach(c=>{
+  c.y+=speed*1.3;let p=Math.max(0,(c.y-H*0.33)/(H*0.67)),cx=W/2+c.lane*p*W*0.22;
+  x.font=(25+p*80)+'px serif';x.fillText(c.e,cx-30,c.y);
+  if(Math.abs(c.y-(H-120))<50&&c.lane==lane){c.y=H+100;showMsg('💥 ٹکر! دوسری طرف موڑو ◀ ▶');}
+ });
+ x.font='130px serif';x.fillText('🚌',carX-65,H-105);
+ if(busy){x.font='36px serif';x.fillText('🚪🧑🧕',carX+48,H-140);}
+ requestAnimationFrame(draw);
+}
+draw();
+</script></body></html>
