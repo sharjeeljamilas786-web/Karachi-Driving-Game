@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muhammad Karachi Driving</title>
+<style>
+body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;top:10px;left:10px;background:#000b;color:#fff;padding:10px;border-radius:10px;z-index:2;font-size:18px}
+#start{position:fixed;inset:0;background:#0009;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;text-align:center}
+#start button{background:#00c853;color:#fff;font-size:26px;padding:16px 32px;border:0;border-radius:14px}
+.btn{position:fixed;bottom:22px;width:70px;height:70px;border-radius:50%;border:0;font-size:30px;background:#fffd;z-index:2;touch-action:none}
+#l{left:15px}#r{left:100px}#up{right:15px;bottom:110px;background:#00e676dd}#down{right:15px;background:#ff5252dd}
+</style></head><body>
+<div id="hud">Speed: <span id="sp">0</span> km/h<br>Cash: Rs <span id="cash">5000</span></div>
+<div id="start"><h1>🚗 Muhammad<br>Karachi Driving Simulator</h1><p>🕌 مسجد &nbsp; 🍽️ ہوٹل &nbsp; ✨ دربار</p><button id="sb">START DRIVING</button></div>
+<button class="btn" id="l">◀</button><button class="btn" id="r">▶</button>
+<button class="btn" id="up">▲</button><button class="btn" id="down">▼</button>
+<canvas id="c"></canvas>
+<script>
+let cv=document.getElementById('c'),x=cv.getContext('2d');
+cv.width=innerWidth;cv.height=innerHeight;
+let W=cv.width,H=cv.height,go=false,speed=0,carX=W/2,t=0,cash=5000,keys={},cars=[],coins=[];
+let places=[['🕌','مسجد'],['🍽️','ہوٹل'],['✨','دربار'],['🏪','بازار'],['🏥','ہسپتال'],['⛽','پیٹرول']];
+document.getElementById('sb').onclick=()=>{document.getElementById('start').style.display='none';go=true;speed=3};
+function hold(id,k){let e=document.getElementById(id);
+ e.onpointerdown=ev=>{ev.preventDefault();keys[k]=1};
+ e.onpointerup=e.onpointerleave=e.onpointercancel=()=>keys[k]=0;}
+hold('l','l');hold('r','r');hold('up','u');hold('down','d');
+setInterval(()=>{if(go)cars.push({lane:[-1,0,1][Math.floor(Math.random()*3)],y:H*0.32,e:['🚙','🚕','🚌','🚚'][Math.floor(Math.random()*4)]});},1800);
+setInterval(()=>{if(go)coins.push({lane:[-1,0,1][Math.floor(Math.random()*3)],y:H*0.32});},1200);
+function draw(){
+ if(go){
+  t+=speed;
+  if(keys.u)speed=Math.min(speed+0.15,12);
+  if(keys.d)speed=Math.max(speed-0.3,0);
+  if(keys.l)carX-=7;
+  if(keys.r)carX+=7;
+  carX=Math.max(W*0.22,Math.min(W*0.78,carX));
+  document.getElementById('sp').innerText=Math.round(speed*10);
+ }
+ // Sky and mountains
+ x.fillStyle='#87ceeb';x.fillRect(0,0,W,H);
+ x.font='60px serif';x.fillText('🏔️',0,75);x.fillText('🏔️',W*0.35,65);x.fillText('⛰️',W*0.7,75);
+ x.font='32px serif';x.fillText('✈️',(t*1.5)%(W+80)-40,45);
+ // Ground
+ x.fillStyle='#66bb6a';x.fillRect(0,H*0.3,W,H*0.7);
+ // Road
+ x.fillStyle='#333';x.beginPath();
+ x.moveTo(W*0.42,H*0.3);x.lineTo(W*0.58,H*0.3);x.lineTo(W*0.92,H);x.lineTo(W*0.08,H);x.closePath();x.fill();
+ // Lane lines
+ x.fillStyle='#fff';
+ for(let i=0;i<8;i++){
+  let p=((i*90+t*4)%720)/720,y=H*0.3+p*H*0.7,s=3+p*22;
+  x.fillRect(W/2-s/2,y,s,s*1.8);
+ }
+ // Buildings and places
+ for(let i=0;i<6;i++){
+  let p=((i*160+t*3)%960)/960,y=H*0.3+p*H*0.62,s=24+p*70;
+  let leftX=W*0.38-p*W*0.34,rightX=W*0.62+p*W*0.3;
+  x.font=s+'px serif';
+  x.fillText('🏢',leftX-s,y);x.fillText('🏢',rightX,y);
+  let pl=places[i];
+  x.font=(s*0.8)+'px serif';
+  if(i%2==0)x.fillText(pl[0],leftX-s,y-s*0.9);
+  else x.fillText(pl[0],rightX,y-s*0.9);
+  x.fillStyle='#000';x.font='bold '+(12+p*18)+'px sans-serif';
+  if(i%2==0)x.fillText(pl[1],leftX-s,y-s*1.75);
+  else x.fillText(pl[1],rightX,y-s*1.75);
+ }
+ // Coins
+ coins=coins.filter(c=>c.y<H+40);
+ coins.forEach(c=>{
+  c.y+=speed*1.6;let p=(c.y-H*0.3)/(H*0.7),cx=W/2+c.lane*p*W*0.24;
+  x.font=(20+p*45)+'px serif';x.fillText('🪙',cx-15,c.y);
+  if(Math.abs(c.y-(H-110))<45&&Math.abs(cx-carX)<50){c.y=H+100;cash+=500;document.getElementById('cash').innerText=cash;}
+ });
+ // Traffic
+ cars=cars.filter(c=>c.y<H+80);
+ cars.forEach(c=>{
+  c.y+=speed*1.3;let p=Math.max(0,(c.y-H*0.3)/(H*0.7)),cx=W/2+c.lane*p*W*0.24;
+  x.font=(25+p*85)+'px serif';x.fillText(c.e,cx-30,c.y);
+  if(Math.abs(c.y-(H-110))<55&&Math.abs(cx-carX)<55)speed=1;
+ });
+ // Player car
+ x.font='95px serif';x.fillText('🚗',carX-48,H-55);
+ requestAnimationFrame(draw);
+}
+draw();
+</script></body></html>
