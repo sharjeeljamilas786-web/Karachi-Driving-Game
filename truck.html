@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muhammad Truck Game</title>
+<style>
+body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:12px;z-index:3;font-size:16px;text-align:center;white-space:nowrap}
+#msg{position:fixed;top:105px;left:50%;transform:translateX(-50%);background:#ffca28;color:#000;padding:10px 18px;border-radius:12px;z-index:4;font-size:20px;font-weight:bold;display:none;text-align:center}
+#start{position:fixed;inset:0;background:#000a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;text-align:center;padding:20px}
+#start button{background:#ff6f00;color:#fff;font-size:25px;padding:16px 30px;border:0;border-radius:14px}
+#wheel{position:fixed;left:18px;bottom:28px;width:112px;height:112px;border:13px solid #222;border-radius:50%;z-index:3;background:#ffffff22;transition:transform .15s}
+#wheel:before{content:"";position:absolute;left:8px;right:8px;top:48px;height:12px;background:#222;border-radius:8px}
+#wheel:after{content:"🚚";position:absolute;left:34px;top:34px;font-size:34px}
+.turn{position:fixed;bottom:55px;width:58px;height:90px;z-index:4;background:transparent;border:0;font-size:34px;color:#fff;text-shadow:0 2px 4px #000}
+#l{left:2px}#r{left:102px}
+.pedal{position:fixed;right:16px;width:64px;border:0;border-radius:12px;color:#fff;font-weight:bold;z-index:4;touch-action:none}
+#up{bottom:118px;height:104px;background:#00a651e6;font-size:17px}
+#down{bottom:22px;height:78px;background:#e53935e6;font-size:16px}
+#horn{position:fixed;right:94px;bottom:28px;width:62px;height:62px;border-radius:50%;border:0;background:#ffca28e6;font-size:28px;z-index:4}
+</style></head><body>
+<div id="hud">💵 Rs <span id="cash">0</span> &nbsp; ⛽ <span id="fuel">100</span>%<br>📦 چکر: <span id="trip">1</span> &nbsp; گودام: <span id="dist">1000</span>m &nbsp; <span id="sp">0</span> km/h</div>
+<div id="msg"></div>
+<div id="start"><h1>🚚 Muhammad<br>Truck Game</h1><p>⚓ کراچی پورٹ سے سامان لوڈ ہو گیا ہے<br>🏭 گودام تک پہنچاؤ، <b>Rs 10000</b> کماؤ<br>⛽ راستے میں پیٹرول کے ڈبے بھی لینا</p><button id="sb">ٹرک چلاؤ ▶</button></div>
+<div id="wheel"></div>
+<button class="turn" id="l">◀</button><button class="turn" id="r">▶</button>
+<button id="horn">📯</button>
+<button class="pedal" id="up">▲<br>ریس</button>
+<button class="pedal" id="down">▼<br>بریک</button>
+<canvas id="c"></canvas>
+<script>
+let cv=document.getElementById('c'),x=cv.getContext('2d');
+cv.width=innerWidth;cv.height=innerHeight;
+let W=cv.width,H=cv.height,go=false,speed=0,carX=W/2,t=0,cash=0,fuel=100,trip=1,dist=1000,keys={},cars=[],cans=[];
+let places=[['⚓','کراچی پورٹ'],['🕌','مسجد'],['🍽️','ہوٹل'],['✨','دربار'],['⛽','پیٹرول پمپ'],['🏭','گودام']];
+let boards=['کراچی پورٹ  ←','لیاری  ↑','بلدیہ ٹاؤن  →','گودام  ↑'];
+document.getElementById('sb').onclick=()=>{document.getElementById('start').style.display='none';go=true;speed=3};
+function hold(id,k){let e=document.getElementById(id);
+ e.onpointerdown=ev=>{ev.preventDefault();keys[k]=1};
+ e.onpointerup=e.onpointerleave=e.onpointercancel=()=>keys[k]=0;}
+hold('l','l');hold('r','r');hold('up','u');hold('down','d');
+document.getElementById('horn').onclick=()=>{
+ let a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
+ o.frequency.value=220;o.connect(g);g.connect(a.destination);o.start();
+ g.gain.setValueAtTime(.3,a.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.6);o.stop(a.currentTime+.6);
+};
+function showMsg(s){let m=document.getElementById('msg');m.innerText=s;m.style.display='block';setTimeout(()=>m.style.display='none',2600);}
+setInterval(()=>{if(go)cars.push({lane:[-1,0,1][Math.floor(Math.random()*3)],y:H*0.32,e:['🛺','🏍️','🚕','🚌','🚙'][Math.floor(Math.random()*5)]});},1700);
+setInterval(()=>{if(go)cans.push({lane:[-1,0,1][Math.floor(Math.random()*3)],y:H*0.32});},2600);
+function draw(){
+ if(go){
+  t+=speed;
+  let max=fuel>0?11:2;
+  if(keys.u)speed=Math.min(speed+0.13,max);
+  if(keys.d)speed=Math.max(speed-0.35,0);
+  if(keys.l)carX-=6;
+  if(keys.r)carX+=6;
+  carX=Math.max(W*0.26,Math.min(W*0.74,carX));
+  fuel=Math.max(0,fuel-speed*0.006);
+  dist-=speed*0.16;
+  if(dist<=0){
+   cash+=10000;trip++;dist=1000+trip*150;fuel=Math.min(100,fuel+40);
+   showMsg('🎉 سامان پہنچ گیا!\n+ Rs 10000');
+  }
+  document.getElementById('sp').innerText=Math.round(speed*9);
+  document.getElementById('cash').innerText=cash;
+  document.getElementById('fuel').innerText=Math.round(fuel);
+  document.getElementById('trip').innerText=trip;
+  document.getElementById('dist').innerText=Math.max(0,Math.round(dist));
+  document.getElementById('wheel').style.transform='rotate('+(keys.l?-55:keys.r?55:0)+'deg)';
+ }
+ let sky=x.createLinearGradient(0,0,0,H*0.35);
+ sky.addColorStop(0,'#ffb74d');sky.addColorStop(1,'#fff3e0');
+ x.fillStyle=sky;x.fillRect(0,0,W,H);
+ x.font='42px serif';x.fillText('☀️',W-62,58);
+ x.font='46px serif';x.fillText('🚢',8,H*0.32);x.fillText('🏗️',W*0.68,H*0.32);x.fillText('🌴',W*0.85,H*0.33);
+ x.fillStyle='#a1887f';x.fillRect(0,H*0.33,W,H*0.67);
+ x.fillStyle='#333';x.beginPath();
+ x.moveTo(W*0.42,H*0.33);x.lineTo(W*0.58,H*0.33);x.lineTo(W*0.94,H);x.lineTo(W*0.06,H);x.closePath();x.fill();
+ x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();
+ x.moveTo(W*0.42,H*0.33);x.lineTo(W*0.06,H);x.moveTo(W*0.58,H*0.33);x.lineTo(W*0.94,H);x.stroke();
+ x.fillStyle='#ffeb3b';
+ for(let i=0;i<8;i++){
+  let p=((i*90+t*4)%720)/720,y=H*0.33+p*H*0.67,s=3+p*22;
+  x.fillRect(W/2-s/2,y,s,s*1.8);
+ }
+ let bp=((t*2.2)%900)/900,by=H*0.3+bp*H*0.42,bw=90+bp*190;
+ if(bp<0.82){
+  x.fillStyle='#555';x.fillRect(W/2-bw/2,by,7,70+bp*90);x.fillRect(W/2+bw/2-7,by,7,70+bp*90);
+  x.fillStyle='#087f3f';x.fillRect(W/2-bw/2,by-42-bp*35,bw,42+bp*35);
+  x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(W/2-bw/2,by-42-bp*35,bw,42+bp*35);
+  x.fillStyle='#fff';x.font='bold '+(13+bp*17)+'px sans-serif';x.textAlign='center';
+  x.fillText(boards[Math.floor(t/900)%4],W/2,by-14-bp*18);x.textAlign='left';
+ }
+ for(let i=0;i<6;i++){
+  let p=((i*160+t*3)%960)/960,y=H*0.34+p*H*0.58,s=24+p*68;
+  let leftX=W*0.38-p*W*0.34,rightX=W
