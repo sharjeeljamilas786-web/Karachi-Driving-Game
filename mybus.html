@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muhammad Bus Simulator</title>
+<style>
+body{margin:0;overflow:hidden;font-family:sans-serif;background:#87ceeb;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:9px 15px;border-radius:12px;z-index:3;font-size:17px;text-align:center;white-space:nowrap}
+#msg{position:fixed;top:102px;left:50%;transform:translateX(-50%);background:#ffca28;color:#000;padding:11px 18px;border-radius:12px;z-index:4;font-size:20px;font-weight:bold;text-align:center}
+.big{position:fixed;bottom:24px;width:82px;height:82px;border-radius:50%;border:0;font-size:38px;z-index:4;color:#fff}
+#l{left:14px;background:#222d}
+#r{left:110px;background:#222d}
+#door{right:14px;width:96px;height:96px;background:#2196f3;font-size:17px;font-weight:bold}
+#horn{right:122px;width:66px;height:66px;background:#ffca28;font-size:28px}
+</style></head><body>
+<div id="hud">💵 کرایہ: Rs <span id="cash">0</span> &nbsp; 🧑 <span id="pass">0</span><br>🚏 <span id="stop">بلدیہ ٹاؤن</span> &nbsp; <span id="dist">500</span>m</div>
+<div id="msg">🚌 محمد بس سروس چل پڑی!<br>◀ ▶ سے موڑو</div>
+<button class="big" id="l">◀</button>
+<button class="big" id="r">▶</button>
+<button class="big" id="horn">📯</button>
+<button class="big" id="door">🚪<br>دروازہ</button>
+<canvas id="c"></canvas>
+<script>
+let cv=document.getElementById('c'),x=cv.getContext('2d');
+cv.width=innerWidth;cv.height=innerHeight;
+let W=cv.width,H=cv.height,speed=5,lane=
